@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Technician Login</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #e8f4fc;
+            color: #1b2a41;
+        }
+        .top {
+            background: #0b5394;
+            color: white;
+            padding: 18px;
+            text-align: center;
+            font-size: 22px;
+        }
+        .card {
+            background: white;
+            max-width: 420px;
+            margin: 24px auto;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+        h2 {
+            margin-top: 0;
+        }
+        label {
+            font-size: 14px;
+            font-weight: bold;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 6px 0 14px 0;
+            border: 1px solid #9bbcd9;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        button {
+            width: 100%;
+            background: #0b5394;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 17px;
+        }
+        .err {
+            background: #fde2e2;
+            color: #a12020;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="top">AC Service - Technician</div>
+    <div class="card">
+        <h2>Technician Login</h2>
+
+        {% if error %}
+            <div class="err">{{ error }}</div>
+        {% endif %}
+
+        <form method="POST">
+            <label>Mobile number</label>
+            <input type="tel" name="phone" maxlength="10" inputmode="numeric"
+                   autocomplete="username" required>
+
+            <label>Password</label>
+            <input type="password" name="password" autocomplete="current-password" required>
+
+            <button type="submit">Login</button>
+        </form>
+
+        <p><a href="/tech/forgot">Forgot password?</a></p>
+        <p><a href="/tech/register">New technician? Register here</a></p>
+    </div>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Forgot Password</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #e8f4fc;
+            color: #1b2a41;
+        }
+        .top {
+            background: #0b5394;
+            color: white;
+            padding: 18px;
+            text-align: center;
+            font-size: 22px;
+        }
+        .card {
+            background: white;
+            max-width: 420px;
+            margin: 24px auto;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+        h2 {
+            margin-top: 0;
+        }
+        label {
+            font-size: 14px;
+            font-weight: bold;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 6px 0 14px 0;
+            border: 1px solid #9bbcd9;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        button {
+            width: 100%;
+            background: #0b5394;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 17px;
+        }
+        .err {
+            background: #fde2e2;
+            color: #a12020;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+        }
+        .small {
+            font-size: 13px;
+            color: #55677d;
+        }
+    </style>
+</head>
+<body>
+    <div class="top">AC Service - Technician</div>
+    <div class="card">
+        <h2>Forgot Password</h2>
+        <p class="small">Enter your registered mobile number. We will send you a 6 digit code.</p>
+
+        {% if error %}
+            <div class="err">{{ error }}</div>
+        {% endif %}
+
+        <form method="POST">
+            <label>Registered mobile number</label>
+            <input type="tel" name="phone" pattern="[6-9][0-9]{9}" maxlength="10"
+                   inputmode="numeric" autocomplete="username" required
+                   title="Please enter your complete 10 digit mobile number">
+
+            <button type="submit">Send code</button>
+        </form>
+
+        <p><a href="/tech/login">Back to login</a></p>
+    </div>
+</body>
+</html>

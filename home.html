@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="MITHLA AIR - AC repair and service. Register a complaint and our technician will contact you soon.">
+    <meta name="theme-color" content="#0b5394">
+    <title>MITHLA AIR</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            color: #1b2a41;
+            background: #e8f4fc;
+        }
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 30px 20px;
+            box-sizing: border-box;
+            background: linear-gradient(160deg, #06274a 0%, #0b5394 55%, #3fa7e0 100%);
+            color: white;
+        }
+        .brand {
+            font-size: 64px;
+            font-weight: bold;
+            letter-spacing: 6px;
+            margin: 0;
+        }
+        .welcome {
+            font-size: 26px;
+            margin: 18px 0 6px 0;
+        }
+        .tagline {
+            font-size: 20px;
+            font-style: italic;
+            margin: 0 0 36px 0;
+            opacity: 0.95;
+        }
+        .buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            justify-content: center;
+        }
+        .btn {
+            display: inline-block;
+            padding: 16px 30px;
+            border-radius: 12px;
+            font-size: 18px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .btn:focus-visible,
+        .footer a:focus-visible {
+            outline: 3px solid #ffd966;
+            outline-offset: 3px;
+        }
+        .btn-white {
+            background: white;
+            color: #0b5394;
+        }
+        .btn-outline {
+            border: 2px solid white;
+            color: white;
+        }
+        .footer {
+            margin-top: 50px;
+            font-size: 13px;
+            opacity: 0.8;
+        }
+        .footer a {
+            color: white;
+        }
+        @media (max-width: 500px) {
+            .brand {
+                font-size: 44px;
+                letter-spacing: 3px;
+            }
+            .welcome {
+                font-size: 20px;
+            }
+            .tagline {
+                font-size: 17px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="hero">
+        <h1 class="brand">MITHLA AIR</h1>
+        <p class="welcome">Welcome to MITHLA AIR</p>
+        <p class="tagline">"Trusted and always here to help you"</p>
+
+        <div class="buttons">
+            <a class="btn btn-white" href="/complaint">Register a complaint</a>
+            <a class="btn btn-outline" href="/tech/login">Technician login</a>
+            <a class="btn btn-outline" href="/tech/register">Become a technician</a>
+        </div>
+
+        <p class="footer">
+            <a href="/login">Admin</a>
+        </p>
+    </div>
+</body>
+</html>

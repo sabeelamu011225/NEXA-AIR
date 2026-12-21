@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Technician Dashboard</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #e8f4fc;
+            color: #1b2a41;
+        }
+        .top {
+            background: #0b5394;
+            color: white;
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .top a {
+            color: white;
+        }
+        .wrap {
+            padding: 14px;
+            max-width: 700px;
+            margin: auto;
+        }
+        h2 {
+            color: #0b5394;
+        }
+        .job {
+            background: white;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+            font-size: 15px;
+        }
+        .btn {
+            display: inline-block;
+            margin-top: 8px;
+            margin-right: 6px;
+            padding: 8px 12px;
+            background: #0b5394;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+        }
+        .green {
+            background: #1e8a4c;
+        }
+        .s-Progress {
+            background: #d4e6fb;
+            color: #0b5394;
+            padding: 3px 8px;
+            border-radius: 6px;
+        }
+        .s-Done {
+            background: #d9f2e3;
+            color: #1e6b3a;
+            padding: 3px 8px;
+            border-radius: 6px;
+        }
+        .empty {
+            color: #55677d;
+        }
+    </style>
+</head>
+<body>
+    <div class="top">
+        <span>Hello, {{ tech["name"] }}</span>
+        <span>Valid till {{ tech["valid_until"] }} | <a href="/tech/logout">Logout</a></span>
+    </div>
+    <div class="wrap">
+
+        <h2>New jobs in your area</h2>
+        {% for c in open_jobs %}
+        <div class="job">
+            <b>{{ c["problem_type"] }}</b> - {{ c["ac_type"] }}<br>
+            {{ c["house_no"] }}, {{ c["area"] }}, {{ c["city"] }} - {{ c["pincode"] }}<br>
+            {% if c["landmark"] %}Landmark: {{ c["landmark"] }}<br>{% endif %}
+            {{ c["problem"] }}<br>
+            <a class="btn green" href="/tech/take/{{ c['id'] }}"
+               onclick="return confirm('Take this job?');">Take this job</a>
+        </div>
+        {% else %}
+        <p class="empty">No new jobs in your pincodes right now.</p>
+        {% endfor %}
+
+        <h2>My jobs</h2>
+        {% for c in my_jobs %}
+        <div class="job">
+            <b>{{ c["name"] }}</b> -
+            <a href="tel:{{ c['phone'] }}">{{ c["phone"] }}</a><br>
+            {{ c["house_no"] }}, {{ c["area"] }}, {{ c["city"] }} - {{ c["pincode"] }}<br>
+            {% if c["landmark"] %}Landmark: {{ c["landmark"] }}<br>{% endif %}
+            {{ c["ac_type"] }} - <b>{{ c["problem_type"] }}</b><br>
+            {{ c["problem"] }}<br>
+            {% if c["status"] == "Done" %}
+                <span class="s-Done">Done</span>
+            {% else %}
+                <span class="s-Progress">In Progress</span><br>
+                <a class="btn" target="_blank" rel="noopener noreferrer"
+                   href="https://www.google.com/maps/search/?api=1&query={{ (c['house_no'] ~ ' ' ~ c['area'] ~ ' ' ~ c['city'] ~ ' ' ~ c['pincode']) | urlencode }}">Open in Maps</a>
+                <a class="btn green" href="/tech/done/{{ c['id'] }}"
+                   onclick="return confirm('Mark this job as Done?');">Mark as Done</a>
+            {% endif %}
+        </div>
+        {% else %}
+        <p class="empty">You have not taken any job yet.</p>
+        {% endfor %}
+
+    </div>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Settings</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #e8f4fc;
+            color: #1b2a41;
+        }
+        .top {
+            background: #0b5394;
+            color: white;
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .top a {
+            color: white;
+            margin-left: 12px;
+        }
+        .wrap {
+            padding: 14px;
+            max-width: 700px;
+            margin: auto;
+        }
+        h2 {
+            color: #0b5394;
+            margin-top: 0;
+        }
+        .box {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 14px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-bottom: 14px;
+        }
+        th {
+            background: #cfe3f3;
+            text-align: left;
+        }
+        th, td {
+            border: 1px solid #b7cfe3;
+            padding: 8px;
+            font-size: 14px;
+        }
+        label {
+            font-size: 14px;
+            font-weight: bold;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 6px 0 14px 0;
+            border: 1px solid #9bbcd9;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        button {
+            background: #0b5394;
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        .btn-red {
+            display: inline-block;
+            background: #b3261e;
+            color: white;
+            text-decoration: none;
+            padding: 5px 10px;
+            border-radius: 6px;
+        }
+        .err {
+            background: #fde2e2;
+            color: #a12020;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+        }
+        .ok {
+            background: #d9f2e3;
+            color: #1e6b3a;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+        }
+        .small {
+            font-size: 13px;
+            color: #55677d;
+        }
+    </style>
+</head>
+<body>
+    <div class="top">
+        <span>Settings</span>
+        <span>
+            <a href="/admin">Complaints</a>
+            <a href="/admin/technicians">Technicians</a>
+            <a href="/admin/accounts">Accounts</a>
+            <a href="/logout">Logout</a>
+        </span>
+    </div>
+    <div class="wrap">
+
+        {% if error %}
+            <div class="err">{{ error }}</div>
+        {% endif %}
+        {% if saved %}
+            <div class="ok">{{ saved }}</div>
+        {% endif %}
+
+        <div class="box">
+            <h2>Payment methods</h2>
+            <table>
+                <tr><th>Method</th><th>Remove</th></tr>
+                {% for m in modes %}
+                <tr>
+                    <td>{{ m["name"] }}</td>
+                    <td><a class="btn-red" href="/admin/settings/mode/delete/{{ m['id'] }}"
+                           onclick="return confirm('Remove this payment method?');">Remove</a></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="2">No payment methods yet. Add one below.</td></tr>
+                {% endfor %}
+            </table>
+
+            <form method="POST" action="/admin/settings/mode/add">
+                <label>Add a new payment method</label>
+                <input type="text" name="name" placeholder="For example: Cheque" required>
+                <button type="submit">Add</button>
+            </form>
+            <p class="small">Removing a method does not change old payments already saved.</p>
+        </div>
+
+        <div class="box">
+            <h2>Subscription amount</h2>
+            <form method="POST" action="/admin/settings/subscription">
+                <label>Season subscription for a technician (Rs)</label>
+                <input type="number" name="subscription_amount" step="0.01" min="0"
+                       inputmode="decimal" value="{{ subscription_amount }}" required>
+                <button type="submit">Save</button>
+            </form>
+            <p class="small">This amount will be filled in automatically on the Accounts page when you add a subscription payment. You can still change it there.</p>
+        </div>
+
+    </div>
+</body>
+</html>

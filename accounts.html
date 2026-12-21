@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Accounts</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #e8f4fc;
+            color: #1b2a41;
+        }
+        .top {
+            background: #0b5394;
+            color: white;
+            padding: 16px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .top a {
+            color: white;
+            margin-right: 12px;
+        }
+        .wrap {
+            padding: 14px;
+            max-width: 1000px;
+            margin: auto;
+        }
+        h2 {
+            color: #0b5394;
+        }
+        .cards {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .stat {
+            background: white;
+            border-radius: 12px;
+            padding: 14px;
+            flex: 1;
+            min-width: 150px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+        }
+        .stat .num {
+            font-size: 24px;
+            font-weight: bold;
+            color: #0b5394;
+        }
+        .box {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 14px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+            overflow-x: auto;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            min-width: 600px;
+        }
+        th {
+            background: #cfe3f3;
+            text-align: left;
+        }
+        th, td {
+            border: 1px solid #b7cfe3;
+            padding: 8px;
+            font-size: 14px;
+        }
+        label {
+            font-size: 14px;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin: 6px 0 14px 0;
+            border: 1px solid #9bbcd9;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 16px;
+            background: white;
+        }
+        button {
+            background: #0b5394;
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        button:disabled {
+            background: #7f9fbd;
+        }
+        .err {
+            background: #fde2e2;
+            color: #a12020;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+        }
+    </style>
+    <script>
+        function showKind(changed) {
+            var isSub = document.getElementById("kind").value === "Subscription";
+
+            document.getElementById("service_box").style.display = isSub ? "none" : "block";
+            document.getElementById("sub_box").style.display = isSub ? "block" : "none";
+
+            // Only the visible dropdown is compulsory
+            document.getElementById("complaint_id").required = !isSub;
+            document.getElementById("technician_id").required = isSub;
+
+            var subscriptionAmount = document.body.dataset.subscription;
+            var amountBox = document.getElementById("amount");
+            if (changed) {
+                amountBox.value = "";
+            }
+            if (isSub && amountBox.value === "" && subscriptionAmount !== "") {
+                amountBox.value = subscriptionAmount;
+            }
+        }
+
+        // Runs on first load and also when the user comes back with the Back button
+        window.addEventListener("pageshow", function () {
+            document.getElementById("save_btn").disabled = false;
+            showKind(false);
+        });
+    </script>
+</head>
+<body data-subscription="{{ subscription_amount|default('', true) }}">
+    <div class="top">
+        <span>Accounts</span>
+        <span>
+            <a href="/admin">Complaints</a>
+            <a href="/admin/technicians">Technicians</a>
+            <a href="/admin/settings">Settings</a>
+            <a href="/logout">Logout</a>
+        </span>
+    </div>
+    <div class="wrap">
+
+        <h2>Summary</h2>
+        <div class="cards">
+            <div class="stat">Total received<div class="num">Rs {{ "%.2f"|format(total or 0) }}</div></div>
+            <div class="stat">This month<div class="num">Rs {{ "%.2f"|format(this_month or 0) }}</div></div>
+            <div class="stat">Service payments<div class="num">Rs {{ "%.2f"|format(service_total or 0) }}</div></div>
+            <div class="stat">Subscriptions<div class="num">Rs {{ "%.2f"|format(subscription_total or 0) }}</div></div>
+        </div>
+
+        <div class="box">
+            <h2>Add a payment</h2>
+            {% if error %}
+                <div class="err">{{ error }}</div>
+            {% endif %}
+            <form method="POST" action="/admin/accounts/add"
+                  onsubmit="document.getElementById('save_btn').disabled = true;">
+                <label for="kind">Type of payment</label>
+                <select name="kind" id="kind" onchange="showKind(true)">
+                    <option value="Service">Service payment (for a completed complaint)</option>
+                    <option value="Subscription">Technician subscription</option>
+                </select>
+
+                <div id="service_box">
+                    <label for="complaint_id">Completed complaint</label>
+                    <select name="complaint_id" id="complaint_id">
+                        <option value="">-- choose --</option>
+                        {% for c in done_complaints %}
+                        <option value="{{ c['id'] }}">
+                            No. {{ c["id"] }} - {{ c["name"] }} ({{ c["tech_name"] or "no technician" }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div id="sub_box" style="display: none;">
+                    <label for="technician_id">Technician</label>
+                    <select name="technician_id" id="technician_id">
+                        <option value="">-- choose --</option>
+                        {% for t in technicians %}
+                        <option value="{{ t['id'] }}">{{ t["name"] }} - {{ t["phone"] }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <label for="amount">Amount (Rs)</label>
+                <input type="number" id="amount" name="amount" step="0.01" min="0.01"
+                       inputmode="decimal" required>
+
+                <label for="mode">Paid by</label>
+                <select name="mode" id="mode">
+                    {% for m in modes %}
+                    <option value="{{ m }}">{{ m }}</option>
+                    {% endfor %}
+                </select>
+
+                <label for="paid_on">Date</label>
+                <input type="date" id="paid_on" name="paid_on" value="{{ today }}" required>
+
+                <label for="note">Note (optional)</label>
+                <input type="text" id="note" name="note">
+
+                <button type="submit" id="save_btn">Save payment</button>
+            </form>
+        </div>
+
+        <div class="box">
+            <h2>By payment method</h2>
+            <table>
+                <tr><th>Method</th><th>Total</th></tr>
+                {% for m in by_mode %}
+                <tr><td>{{ m["mode"] }}</td><td>Rs {{ "%.2f"|format(m["s"] or 0) }}</td></tr>
+                {% else %}
+                <tr><td colspan="2">No payments yet.</td></tr>
+                {% endfor %}
+            </table>
+        </div>
+
+        <div class="box">
+            <h2>By technician (service payments)</h2>
+            <table>
+                <tr><th>Technician</th><th>Jobs paid</th><th>Total</th></tr>
+                {% for t in by_tech %}
+                <tr>
+                    <td>{{ t["name"] or "-" }}</td>
+                    <td>{{ t["n"] }}</td>
+                    <td>Rs {{ "%.2f"|format(t["s"] or 0) }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="3">No service payments yet.</td></tr>
+                {% endfor %}
+            </table>
+        </div>
+
+        <div class="box">
+            <h2>All payments</h2>
+            <table>
+                <tr>
+                    <th>No.</th>
+                    <th>Date</th>
+                    <th>Type</th>
+                    <th>Customer</th>
+                    <th>Technician</th>
+                    <th>Amount</th>
+                    <th>Method</th>
+                    <th>Note</th>
+                </tr>
+                {% for p in payments %}
+                <tr>
+                    <td>{{ p["id"] }}</td>
+                    <td>{{ p["paid_on"] }}</td>
+                    <td>{{ p["kind"] }}</td>
+                    <td>{{ p["customer_name"] or "-" }}</td>
+                    <td>{{ p["tech_name"] or "-" }}</td>
+                    <td>Rs {{ "%.2f"|format(p["amount"] or 0) }}</td>
+                    <td>{{ p["mode"] }}</td>
+                    <td>{{ p["note"] or "" }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="8">No payments yet.</td></tr>
+                {% endfor %}
+            </table>
+        </div>
+
+    </div>
+</body>
+</html>

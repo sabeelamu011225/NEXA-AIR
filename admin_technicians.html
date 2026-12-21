@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Technicians</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #e8f4fc;
+            color: #1b2a41;
+        }
+        .top {
+            background: #0b5394;
+            color: white;
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .top a {
+            color: white;
+            margin-left: 12px;
+        }
+        .wrap {
+            padding: 14px;
+            overflow-x: auto;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            background: white;
+            min-width: 900px;
+        }
+        th {
+            background: #cfe3f3;
+            text-align: left;
+        }
+        th, td {
+            border: 1px solid #b7cfe3;
+            padding: 8px;
+            vertical-align: top;
+            font-size: 14px;
+        }
+        input {
+            padding: 6px;
+            border: 1px solid #9bbcd9;
+            border-radius: 6px;
+            font-size: 14px;
+            box-sizing: border-box;
+            max-width: 100%;
+        }
+        button {
+            background: #0b5394;
+            color: white;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 14px;
+            margin-top: 4px;
+        }
+        .btn-red {
+            display: inline-block;
+            background: #b3261e;
+            color: white;
+            text-decoration: none;
+            padding: 5px 10px;
+            border-radius: 6px;
+            margin-top: 4px;
+        }
+        .s-ok {
+            background: #d9f2e3;
+            color: #1e6b3a;
+            padding: 3px 8px;
+            border-radius: 6px;
+        }
+        .s-wait {
+            background: #fff0c2;
+            color: #7a5a00;
+            padding: 3px 8px;
+            border-radius: 6px;
+        }
+        .small {
+            font-size: 12px;
+            color: #55677d;
+        }
+        .sep {
+            border-top: 1px solid #b7cfe3;
+            margin: 8px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="top">
+        <span>Technicians</span>
+        <span>
+            <a href="/admin">Complaints</a>
+            <a href="/admin/accounts">Accounts</a>
+            <a href="/admin/settings">Settings</a>
+            <a href="/logout">Logout</a>
+        </span>
+    </div>
+    <div class="wrap">
+        <table>
+            <tr>
+                <th>No.</th>
+                <th>Name</th>
+                <th>Mobile</th>
+                <th>Pincodes</th>
+                <th>Status</th>
+                <th>Valid until</th>
+                <th>Approve / renew</th>
+                <th>Block</th>
+                <th>Reset password</th>
+            </tr>
+            {% for t in technicians %}
+            <tr>
+                <td>{{ t["id"] }}</td>
+                <td>{{ t["name"] }}</td>
+                <td><a href="tel:{{ t['phone'] }}">{{ t["phone"] }}</a></td>
+                <td>{{ t["pincodes"] }}</td>
+                <td>
+                    {% if t["approved"] %}
+                        <span class="s-ok">Approved</span>
+                    {% else %}
+                        <span class="s-wait">Not approved</span>
+                    {% endif %}
+                </td>
+                <td>{{ t["valid_until"] or "-" }}</td>
+                <td>
+                    <form method="POST" action="/admin/approve/{{ t['id'] }}">
+                        <input type="date" name="valid_until"
+                               value="{{ t['valid_until'] or '' }}" required>
+                        <button type="submit">{% if t["approved"] %}Renew{% else %}Approve{% endif %}</button>
+                    </form>
+                </td>
+                <td>
+                    {% if t["approved"] %}
+                        <a class="btn-red" href="/admin/block/{{ t['id'] }}"
+                           onclick="return confirm('Block this technician?');">Block</a>
+                    {% else %}
+                        <span class="small">-</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <form method="POST" action="/admin/reset/{{ t['id'] }}"
+                          onsubmit="return confirm('Change the password of this technician?');">
+                        <input type="password" name="new_password" minlength="6"
+                               placeholder="New password" autocomplete="new-password" required>
+                        <button type="submit">Reset</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="9">No technicians have registered yet.</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+</body>
+</html>

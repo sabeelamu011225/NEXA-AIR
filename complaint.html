@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Register Complaint - NEXA AIR</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #e8f4fc;
+            color: #1b2a41;
+        }
+        .top {
+            background: #0b5394;
+            color: white;
+            padding: 18px;
+            text-align: center;
+            font-size: 22px;
+        }
+        .top a {
+            color: white;
+            text-decoration: none;
+        }
+        .card {
+            background: white;
+            max-width: 460px;
+            margin: 24px auto;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+        h2 {
+            margin-top: 0;
+        }
+        h3 {
+            color: #0b5394;
+            border-bottom: 2px solid #cfe3f3;
+            padding-bottom: 4px;
+            margin-top: 22px;
+        }
+        label {
+            font-size: 14px;
+            font-weight: bold;
+        }
+        input, textarea, select {
+            width: 100%;
+            padding: 10px;
+            margin: 6px 0 14px 0;
+            border: 1px solid #9bbcd9;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 16px;
+            background: white;
+        }
+        button {
+            width: 100%;
+            background: #0b5394;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 17px;
+        }
+        .msg {
+            background: #d9f2e3;
+            color: #1e6b3a;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 14px;
+        }
+        .err {
+            background: #fde2e2;
+            color: #a12020;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+        }
+        .privacy {
+            font-size: 12px;
+            color: #55677d;
+            margin-top: 14px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    {# If there was an error, keep what the customer already typed. #}
+    {% set f = request.form if error else {} %}
+
+    <div class="top"><a href="/">NEXA AIR</a></div>
+    <div class="card">
+        <h2>Register AC Complaint</h2>
+
+        {% if error %}
+            <div class="err">{{ error }}</div>
+        {% endif %}
+
+        <form method="POST" action="/complaint">
+            <h3>Your details</h3>
+            <label>Full name</label>
+            <input type="text" name="name" value="{{ f.get('name', '') }}"
+                   autocomplete="name" required>
+
+            <label>Mobile number (10 digits)</label>
+            <input type="tel" name="phone" value="{{ f.get('phone', '') }}"
+                   pattern="[6-9][0-9]{9}" maxlength="10" inputmode="numeric"
+                   autocomplete="tel-national" required
+                   title="Please enter your complete 10 digit mobile number">
+
+            <h3>Your address (where service is needed)</h3>
+            <label>House / flat number</label>
+            <input type="text" name="house_no" value="{{ f.get('house_no', '') }}" required>
+
+            <label>Street / area / colony</label>
+            <input type="text" name="area" value="{{ f.get('area', '') }}" required>
+
+            <label>City</label>
+            <input type="text" name="city" value="{{ f.get('city', '') }}"
+                   autocomplete="address-level2" required>
+
+            <label>Pincode (6 digits)</label>
+            <input type="tel" name="pincode" value="{{ f.get('pincode', '') }}"
+                   pattern="[0-9]{6}" maxlength="6" inputmode="numeric"
+                   autocomplete="postal-code" required
+                   title="Please enter a valid 6 digit pincode">
+
+            <label>Landmark (optional)</label>
+            <input type="text" name="landmark" value="{{ f.get('landmark', '') }}">
+
+            <h3>AC and problem</h3>
+            <label>AC type</label>
+            <select name="ac_type">
+                <option>Split AC</option>
+                <option>Window AC</option>
+                <option>Cassette / Ducted AC</option>
+                <option>Portable AC</option>
+                <option>Tower AC</option>
+                <option>Desert / Air Cooler</option>
+                <option>Other</option>
+            </select>
+
+            <label>Type of problem</label>
+            <select name="problem_type">
+                <option>Not cooling</option>
+                <option>Gas refill</option>
+                <option>Gas or pipe leakage</option>
+                <option>Water leakage</option>
+                <option>Noise or smell</option>
+                <option>Not turning on</option>
+                <option>Compressor problem</option>
+                <option>Outdoor unit problem</option>
+                <option>PCB or circuit board problem</option>
+                <option>Remote or display problem</option>
+                <option>MCB tripping</option>
+                <option>High electricity bill</option>
+                <option>Installation</option>
+                <option>Shifting or uninstall</option>
+                <option>Regular service</option>
+                <option>AMC (yearly contract)</option>
+                <option>Other</option>
+            </select>
+
+            <label>Describe the problem</label>
+            <textarea name="problem" rows="4" maxlength="1000">{{ f.get('problem', '') }}</textarea>
+
+            <button type="submit">Submit</button>
+
+            <p class="privacy">
+                By submitting, you agree that we will use your name, phone number
+                and address only to arrange your AC service. Your details are
+                shared only with the approved technician who takes your job,
+                and are not sold or shown to anyone else.
+            </p>
+        </form>
+
+        {% if message %}
+            <div class="msg">{{ message }}</div>
+        {% endif %}
+    </div>
+</body>
+</html>

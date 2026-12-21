@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin Page</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #e8f4fc;
+            color: #1b2a41;
+        }
+        .top {
+            background: #0b5394;
+            color: white;
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .top a {
+            color: white;
+            margin-left: 12px;
+        }
+        .wrap {
+            padding: 14px;
+            overflow-x: auto;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            background: white;
+            min-width: 950px;
+        }
+        th {
+            background: #cfe3f3;
+            text-align: left;
+        }
+        th, td {
+            border: 1px solid #b7cfe3;
+            padding: 8px;
+            vertical-align: top;
+            font-size: 14px;
+        }
+        .s-New {
+            background: #fff0c2;
+            color: #7a5a00;
+            padding: 3px 8px;
+            border-radius: 6px;
+        }
+        .s-Progress {
+            background: #d4e6fb;
+            color: #0b5394;
+            padding: 3px 8px;
+            border-radius: 6px;
+        }
+        .s-Done {
+            background: #d9f2e3;
+            color: #1e6b3a;
+            padding: 3px 8px;
+            border-radius: 6px;
+        }
+        .btn {
+            display: inline-block;
+            margin: 2px 0;
+            padding: 4px 8px;
+            background: #0b5394;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+    <div class="top">
+        <span>All Complaints</span>
+        <span>
+            <a href="/admin/technicians">Technicians</a>
+            <a href="/admin/accounts">Accounts</a>
+            <a href="/admin/settings">Settings</a>
+            <a href="/logout">Logout</a>
+        </span>
+    </div>
+    <div class="wrap">
+        <table>
+            <tr>
+                <th>No.</th>
+                <th>Customer</th>
+                <th>Address</th>
+                <th>AC and problem</th>
+                <th>Technician</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+            {% for c in complaints %}
+            <tr>
+                <td>{{ c["id"] }}</td>
+                <td>
+                    {{ c["name"] }}<br>
+                    <a href="tel:{{ c['phone'] }}">{{ c["phone"] }}</a>
+                </td>
+                <td>
+                    {{ c["house_no"] }}, {{ c["area"] }}<br>
+                    {{ c["city"] }} - {{ c["pincode"] }}<br>
+                    {% if c["landmark"] %}Landmark: {{ c["landmark"] }}<br>{% endif %}
+                    <a class="btn" target="_blank" rel="noopener noreferrer"
+                       href="https://www.google.com/maps/search/?api=1&query={{ (c['house_no'] ~ ' ' ~ c['area'] ~ ' ' ~ c['city'] ~ ' ' ~ c['pincode']) | urlencode }}">
+                        Open in Maps
+                    </a>
+                </td>
+                <td>
+                    {{ c["ac_type"] }}<br>
+                    <b>{{ c["problem_type"] }}</b><br>
+                    {{ c["problem"] }}
+                </td>
+                <td>{{ c["tech_name"] or "Not assigned" }}</td>
+                <td>
+                    {% if c["status"] == "New" %}
+                        <span class="s-New">New</span>
+                    {% elif c["status"] == "In Progress" %}
+                        <span class="s-Progress">In Progress</span>
+                    {% else %}
+                        <span class="s-Done">Done</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a class="btn" href="/update/{{ c['id'] }}/In%20Progress"
+                       data-id="{{ c['id'] }}"
+                       onclick="return confirm('Mark complaint No. ' + this.dataset.id + ' as In Progress?');">In Progress</a><br>
+                    <a class="btn" href="/update/{{ c['id'] }}/Done"
+                       data-id="{{ c['id'] }}"
+                       onclick="return confirm('Mark complaint No. ' + this.dataset.id + ' as Done?');">Done</a>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7">No complaints yet.</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+</body>
+</html>
